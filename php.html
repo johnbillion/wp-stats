@@ -80,8 +80,19 @@
 			color: #213fd4;
 		}
 
-		canvas {
+		.chart {
 			margin: 32px 0;
+			overflow-x: auto;
+		}
+
+		/* Keeps the chart readable on small screens, where it scrolls sideways. */
+		.chart > div {
+			position: relative;
+			min-width: 900px;
+			aspect-ratio: 2;
+		}
+
+		canvas {
 			padding: 24px;
 			background: #fff;
 			border: 1px solid #e2e4e7;
@@ -90,7 +101,7 @@
 		}
 
 		#table {
-			overflow-x: auto;
+			overflow: clip;
 			background: #fff;
 			border: 1px solid #e2e4e7;
 			border-radius: 12px;
@@ -113,6 +124,9 @@
 		}
 
 		thead th {
+			position: sticky;
+			top: 0;
+			z-index: 1;
 			background: #f6f7f9;
 			color: #50575e;
 			font-size: 12px;
@@ -121,6 +135,7 @@
 			text-transform: uppercase;
 			text-align: right;
 			border-bottom: 1px solid #e2e4e7;
+			box-shadow: 0 1px 0 #e2e4e7;
 		}
 
 		th {
@@ -146,6 +161,13 @@
 		tbody tr:hover {
 			background: #f9fafb;
 		}
+
+		@media (max-width: 900px) {
+			#table {
+				max-height: 80vh;
+				overflow: auto;
+			}
+		}
 	</style>
 </head>
 
@@ -162,9 +184,13 @@
 	<p>* Numbers for future months are roughly projected from each version's recent trend and the path the previous PHP version took at the same age.</p>
 	<p>The intention is to help inform the decision of when to bump the minimum PHP version requirement for WordPress core.</p>
 	<div>
-		<canvas id="canvas"
-			aria-label="WordPress PHP version usage graph. A tabular representation of this data is available below."
-			role="img"></canvas>
+		<div class="chart">
+			<div>
+				<canvas id="canvas"
+					aria-label="WordPress PHP version usage graph. A tabular representation of this data is available below."
+					role="img"></canvas>
+			</div>
+		</div>
 		<div id="table"></div>
 	</div>
 	<script>
@@ -189,6 +215,7 @@
 			2026-10-01	16.98	4.05	11.36	25.07	26.26	9.01	3.41	0.01
 			2026-11-01	15.11	3.50	9.57	23.35	28.16	10.60	6.15	0.02
 			2026-12-01	14.12	3.27	8.93	22.44	28.91	11.58	7.26	0.13
+			2027-01-01	13.37	3.11	8.46	21.74	29.49	12.40	8.06	0.28
 		`;
 		const data = rawData.trim().split('\n').map((line) => line.trim().split('\t'));
 
@@ -378,8 +405,7 @@
 			{ type: 'wp', version: '7.1', date: '2026-08-19' },
 			{ type: 'php', version: '8.6', date: '2026-11-19' },
 			{ type: 'wp', version: '7.2', date: '2026-12-08' },
-			// Not announced yet, this is a rough guess.
-			{ type: 'wp', version: '7.3', date: '2027-04-15' },
+			{ type: 'wp', version: '7.3', date: '2027-04-20' },
 		];
 
 		// The annotation plugin rounds x values to whole category indexes,
